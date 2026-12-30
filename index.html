@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>つかつかタイピング</title>
+<meta name="claude:search" content="小学生向けの漢字変換タイピングゲーム。1〜6年の学年を選び、青空を右から左へ流れる単語や例文をローマ字で打って漢字に変換する。読みがなとローマ字の表示、30・60・90秒の時間が選べる。空と虹とひよこの明るい画面。学年別漢字の練習、キーボード入力の練習。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Dela+Gothic+One&family=Klee+One:wght@600&family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6c531,#3a2c08);--ink:light-dark(#1d1810,#fff3cf);--card:light-dark(#fffdf6,#241c09);--line:light-dark(#1d1810,#b99a45);--red:light-dark(#c9240f,#ff7a5e);--stamp:#d42a14;--belt:light-dark(#2c2a27,#14110a);--roll:light-dark(#77716a,#5b5238);--wall:light-dark(#ffd95e,#4b3a0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "BIZ UDPGothic","Yu Gothic UI","Hiragino Sans",sans-serif;overflow-x:clip}
+h1,.num{font-family:"Dela Gothic One","BIZ UDPGothic","Yu Gothic UI",sans-serif;font-weight:400}
+main{min-height:100%;display:flex;flex-direction:column}
+button{font:inherit;font-weight:700;line-height:1.2;min-height:44px;padding:8px 18px;border:2px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+button.go{background:var(--stamp);border-color:var(--stamp);color:#fff;font-size:18px;padding:12px 30px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+kbd{font:inherit;font-weight:700;font-size:14px;line-height:1;border:1px solid currentColor;border-radius:4px;padding:2px 6px}
+[hidden]{display:none!important}
+body.kid{color-scheme:light;--bg:#a8e063;--ink:#22315e;--card:#fff;--line:#22315e;--red:#d81b60;--stamp:#d81b60;font-family:"Zen Maru Gothic","UD デジタル 教科書体 NK-R","Yu Gothic UI",sans-serif;font-weight:500}
+body.kid h1,body.kid .num,body.kid #pop{font-family:"Mochiy Pop One","Zen Maru Gothic","Yu Gothic UI",sans-serif}
+body.kid header{background:#ffd43b}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body class="kid"><main>
+<style>
+header{display:flex;align-items:center;gap:8px 24px;padding:12px max(16px,4vw);flex-wrap:wrap}
+h1{font-size:clamp(22px,3.4vw,34px);line-height:1.05;margin:0;margin-right:auto}
+#hud{display:flex;gap:22px;align-items:baseline}#hud .num{font-size:28px;line-height:1;margin-left:5px;font-variant-numeric:tabular-nums}
+#snd{padding:8px 12px;font-size:14px}
+</style>
+<header><h1>つかつかタイピング</h1>
+<div id="hud" hidden><span><span id="tl">のこり</span><b class="num" id="time">90</b></span><span><span>とくてん</span><b class="num" id="score">0</b></span><span>コンボ<b class="num" id="combo">0</b></span></div>
+<button id="snd" type="button" aria-pressed="false">おと オフ</button></header>
+<style>
+#stage{position:relative;height:clamp(230px,38vh,340px);overflow:hidden;background:linear-gradient(var(--wall) 0 100%);border-block:3px solid var(--line)}
+.slip{position:absolute;left:0;bottom:69px;background:#fffef9;color:#1d1810;padding:14px 26px 16px;border-radius:3px;box-shadow:5px 5px 0 #0003;white-space:nowrap;font-weight:700;line-height:1.9;will-change:transform;border-top:9px solid #3b74c4}
+.slip.i{border-color:#6a4c9c}.slip.h{border-color:var(--stamp)}
+.slip rt{font-size:max(12px,.42em);font-weight:400;color:#5b5140}.norb rt{visibility:hidden}
+.slip b{position:absolute;right:8px;top:50%;width:78px;height:78px;margin-top:-39px;border:6px solid var(--stamp);border-radius:50%;color:var(--stamp);display:grid;place-items:center;font:400 38px/1 "Dela Gothic One",sans-serif;rotate:-14deg;background:#fffef9cc;animation:st .12s ease-in}
+.slip.ng b{border-radius:8px;border-color:#444;color:#444}
+@keyframes st{from{scale:2.6;opacity:0}}
+.slip{z-index:2}.slip.ghost{z-index:1}.ghost>span{opacity:.75}
+#mas{position:absolute;right:max(14px,3vw);bottom:66px;width:76px;height:112px;z-index:0;transform-origin:50% 100%}
+#mas.hit{animation:hit .28s}#mas.bad{animation:bad .35s}
+@keyframes hit{30%{transform:translateY(-34px)}60%{transform:scaleY(.8)}}
+@keyframes bad{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+.sad,#mas.bad .joy{display:none}#mas.bad .sad{display:inline}
+#mas svg{overflow:visible}
+body.kid #stage{height:clamp(320px,48vh,440px);background:#6fd0ff;border:0}body.kid:has(#home:not([hidden]),#over:not([hidden])) #stage{height:236px}#sky{position:absolute;inset:0;width:100%;height:100%}
+body.kid #mas{bottom:6px}
+body.kid .slip{bottom:80px;font-family:"UD デジタル 教科書体 NP-B","UD Digi Kyokasho NP-B","Zen Maru Gothic","BIZ UDPGothic","Yu Gothic UI",sans-serif;font-weight:900;border:7px solid var(--c);border-radius:28px;box-shadow:none;color:#111a40;padding:6px 26px 12px;line-height:1.75;text-align:center}
+.slip small{display:none}body.kid .slip small{display:block;font:700 max(14px,.46em)/1.25 "BIZ UDGothic",Consolas,monospace;color:#b3124f;letter-spacing:.05em}body.kid .noro .slip small{display:none}
+body.kid .slip rt{color:#111a40;font-size:max(13px,.44em);font-weight:700}
+body.kid .slip.ok>span,body.kid .slip.ok>small{opacity:.55}body.kid .slip svg{width:190px;height:190px;overflow:visible}
+body.kid legend{font-size:18px}body.kid .seg span{font-size:18px}body.kid .note,body.kid .hint,body.kid dt{font-size:17px}body.kid .pane{font-size:18px}body.kid #hud{font-size:18px}body.kid #hud .num{font-size:34px}body.kid #msg{font-size:23px;min-height:36px}body.kid #pop{font-size:30px}
+body.kid .inp{font-family:"UD デジタル 教科書体 NP-B","UD Digi Kyokasho NP-B","Zen Maru Gothic","BIZ UDPGothic","Yu Gothic UI",sans-serif;font-size:clamp(28px,5vw,46px);border-width:4px}
+body.kid .slip b{border:0;background:none;left:50%;right:auto;width:190px;height:190px;margin:-95px 0 0 -95px;font:400 46px/1 "Mochiy Pop One",sans-serif;color:#e8590c;white-space:nowrap}
+#pop{position:absolute;left:50%;top:14px;transform:translateX(-50%);font:400 22px/1.2 "Dela Gothic One",sans-serif;color:var(--red);z-index:4;white-space:nowrap}
+#pause{position:absolute;inset:0;z-index:9;background:var(--bg);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;text-align:center}
+#pause div{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}#pause p{margin:0;font-size:20px;font-weight:700}
+</style>
+<section id="stage" aria-label="ゲーム画面">
+<svg id="sky" viewBox="0 0 1000 340" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="120" cy="70" r="40" fill="#ffe14d"/><g fill="none" stroke-width="16"><path stroke="#ff5d73" d="M250 330a270 270 0 0 1 540 0"/><path stroke="#ffb02e" d="M266 330a254 254 0 0 1 508 0"/><path stroke="#fff06a" d="M282 330a238 238 0 0 1 476 0"/><path stroke="#5fd38a" d="M298 330a222 222 0 0 1 444 0"/><path stroke="#a98bff" d="M314 330a206 206 0 0 1 412 0"/></g><g fill="#fff"><path d="M170 130a26 26 0 0 1 40-22 34 34 0 0 1 62 6 24 24 0 0 1 8 46H184a20 20 0 0 1-14-30z"/><path d="M790 90a24 24 0 0 1 38-20 32 32 0 0 1 58 6 22 22 0 0 1 6 42H802a18 18 0 0 1-12-28z"/></g><path fill="#7ccf4a" d="M0 280q180-70 390-14t610-26v100H0z"/><path fill="#a8e063" d="M0 306q260-44 520-6t480-10v50H0z"/><g fill="#ff7eb0"><circle cx="70" cy="318" r="8"/><circle cx="330" cy="312" r="8"/><circle cx="600" cy="320" r="8"/></g><g fill="#fff"><circle cx="190" cy="322" r="7"/><circle cx="480" cy="322" r="7"/><circle cx="740" cy="316" r="7"/></g></svg>
+<svg id="mas" viewBox="0 0 76 112" aria-hidden="true"><g id="gk"><path d="M28 98v10M48 98v10" stroke="#f08c00" stroke-width="5" stroke-linecap="round"/><ellipse cx="38" cy="72" rx="33" ry="32" fill="#ffd43b"/><path d="M52 43a33 32 0 0 1 0 58q14-28 0-58z" fill="#fab005"/><path d="M33 42q-2-12 4-14 1 6 2 8 4-6 8-5 0 8-6 12z" fill="#ff922b"/><circle cx="26" cy="66" r="4" fill="#22315e"/><circle cx="48" cy="66" r="4" fill="#22315e"/><circle cx="18" cy="76" r="5" fill="#ffa8a8"/><circle cx="56" cy="76" r="5" fill="#ffa8a8"/><path d="M31 73h12l-6 9z" fill="#f76707"/></g></svg>
+<div id="run"></div>
+
+<div id="pop" aria-live="polite"></div>
+<div id="pause" hidden><p>おやすみちゅう</p><div><button class="go" id="resume" type="button">つづける</button><button id="again" type="button">はじめから</button><button id="quit" type="button">おわる</button></div></div>
+</section>
+<style>
+.pane{width:100%;max-width:1000px;margin:0 auto;padding:18px max(16px,4vw) 28px}
+#msg{min-height:30px;font-size:18px;text-align:center;font-weight:700}#msg em{font-style:normal;color:var(--red);text-decoration:underline wavy;text-underline-offset:5px}
+.inp{display:block;width:100%;font:700 clamp(22px,4vw,32px)/1.4 "BIZ UDPGothic","Yu Gothic UI",sans-serif;text-align:center;padding:12px;border:3px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);margin:6px 0 12px}
+#mir{visibility:hidden;pointer-events:none;z-index:1}#play #mir{background:none;border-color:transparent}.mir #mir{visibility:visible}.mir>input{color:transparent;caret-color:transparent;-webkit-text-fill-color:transparent}
+.pad kbd{display:none}.slip.sk{opacity:.4}.inp.sk{opacity:.5}.box{display:grid}.box>.inp{grid-area:1/1}.box>input:not(.on){opacity:0;pointer-events:none;z-index:-1}
+.inp.ng{border-color:var(--red)}.inp:focus{outline:3px solid var(--stamp);outline-offset:2px}
+.hint{display:flex;gap:10px 22px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:14px}
+</style>
+<section class="pane" id="play" hidden><div id="msg" role="status"></div>
+<div class="box"><input id="inp" class="inp on" type="text" lang="ja" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="ここに入力して変換"><input id="inp2" class="inp" tabindex="-1" aria-hidden="true" type="text" lang="ja" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="ここに入力して変換"><div id="mir" class="inp" aria-hidden="true"></div></div>
+<div class="hint"><button id="skip" type="button" tabindex="-1"><kbd>Tab</kbd> スキップ</button><button id="stop" type="button" tabindex="-1"><kbd>Esc</kbd> <span>とめる</span></button><span>漢字にして、エンターをおしてね</span></div></section>
+<style>
+#home p{margin:0 0 14px}#ver{margin-left:auto;font-size:14px}#sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:12px 28px}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0 0 4px}
+.seg{display:flex;border:2px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg label{flex:1 1 auto;position:relative;text-align:center;cursor:pointer}.seg label+label{border-left:1px solid var(--line)}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:42px;padding:4px 6px;font-size:15px}
+.seg input:checked+span{background:var(--ink);color:var(--bg);font-weight:700}.seg input:focus-visible+span{outline:3px solid var(--stamp);outline-offset:-4px}
+@media(min-width:820px){#sets{grid-template-columns:repeat(6,minmax(0,1fr))}#sets fieldset{grid-column:span 3}#sets fieldset:nth-child(n+5){grid-column:span 2}}
+.note{font-size:14px;margin:4px 0 0;min-height:22px}
+.act{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;margin-top:16px}
+</style>
+<section class="pane" id="home"><p>ながれてくることばをうって、漢字にしよう。じぶんの学年をえらんでね。</p>
+<form id="sets"></form>
+<div class="act"><button class="go" id="start" type="button">スタート（エンター）</button><span id="best"></span><small id="ver">v10</small></div>
+<style>
+#trend{margin:20px 0;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:12px 18px 8px}#trend h2{margin:0;font-size:20px}#trend h2 span{font-size:16px;font-weight:500;margin-left:12px}
+#plot{position:relative;height:210px;touch-action:pan-y}#plot svg{display:block;width:100%;height:100%}#plot text{font-size:15px;fill:var(--ink)}#plot p{margin:0;padding-top:78px;text-align:center}
+#tip{position:absolute;top:0;padding:4px 12px;background:var(--ink);color:#fff;border-radius:10px;font-size:16px;white-space:nowrap;pointer-events:none;transform:translateX(-50%)}
+#trend summary{cursor:pointer;font-size:16px;min-height:44px;padding:10px 0}#tbl{margin:0;padding:0 0 8px 2em;columns:5 120px;font-size:16px}
+</style>
+<section id="trend"><h2>とくてんのきろく<span id="tinfo"></span></h2><div id="plot"></div><details id="det"><summary>数字で見る</summary><ol id="tbl"></ol></details></section></section>
+<style>
+#big{display:flex;gap:10px 30px;align-items:end;flex-wrap:wrap}#big .num{font-size:clamp(46px,9vw,76px);line-height:1}#big p{margin:0;font-weight:700}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 18px;margin:16px 0;padding:14px 0;border-block:2px solid var(--line)}dt{font-size:14px}dd{margin:0;font-size:24px;font-weight:700}
+#cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 32px;margin-top:18px}h2{font-size:18px;margin:0 0 8px}
+#miss{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}#miss li{padding:6px 0;border-bottom:1px solid var(--line)}#miss s{color:var(--red);text-decoration:none;font-weight:700}
+</style>
+<section class="pane" id="over" hidden><div id="big"><div><span id="ot"></span><br><b class="num" id="os"></b></div><p id="on"></p></div>
+<div class="act"><button class="go" id="retry" type="button">もういちど（エンター）</button><button id="rev" type="button">間違えたお題を復習</button><button id="back" type="button">せっていにもどる</button></div>
+<dl id="stat"></dl><div id="cols"><div><h2>まちがえたところ</h2><ul id="miss"></ul></div></div></section>
+</main>
+<script>
+{
+// ローマ字の手本（IMEでそのまま打てるつづり）
+const RO={};'a i u e o,k ka ki ku ke ko,s sa shi su se so,t ta chi tsu te to,n na ni nu ne no,h ha hi fu he ho,m ma mi mu me mo,r ra ri ru re ro,g ga gi gu ge go,z za ji zu ze zo,d da di du de do,b ba bi bu be bo,p pa pi pu pe po'.split(',').forEach((x,i)=>{const p=x.split(' ').slice(i?1:0);[...'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもらりるれろがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ'].slice(i*5,i*5+5).forEach((c,j)=>RO[c]=p[j])});
+Object.assign(RO,{や:'ya',ゆ:'yu',よ:'yo',わ:'wa',を:'wo',ー:'-'});
+function roma(s){
+  s=s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));let o='',dbl=false;
+  for(let i=0;i<s.length;i++){const c=s[i],n=s[i+1];let r;
+    if(c==='っ'){dbl=true;continue}
+    if(c==='ん')r='nn';
+    else{r=RO[c]??c;if(/[ゃゅょ]/.test(n||'')){const y={ゃ:'a',ゅ:'u',ょ:'o'}[n];r=/^(sh|ch|j)/.test(r)?r.slice(0,-1)+y:r.slice(0,-1)+'y'+y;i++}}
+    if(dbl){r=(r.startsWith('ch')?'c':r[0])+r;dbl=false}o+=r}
+  return o}
+const kunrei=s=>s.replace(/cch/g,'tch').replace(/sh(?=[auo])/g,'sy').replace(/ch(?=[auo])/g,'ty').replace(/j(?=[auo])/g,'zy').replace(/ssh/g,'ss').replace(/sh/g,'s').replace(/ch/g,'t').replace(/j/g,'z').replace(/ts/g,'t').replace(/f/g,'h'); // SHI→SI
+// お題：漢字{よみ} の形。追加するときは | で区切って足すだけ。学年ごとの漢字を使った単語(w)と例文(s)。例文に上の学年の漢字は使わない
+const KID={
+1:{w:'一{ひと}つ|二{ふた}つ|三{みっ}つ|四{よっ}つ|五{いつ}つ|六{むっ}つ|七{なな}つ|八{やっ}つ|九{ここの}つ|十円{じゅうえん}|百円{ひゃくえん}|千円{せんえん}|右手{みぎて}|左手{ひだりて}|雨{あめ}|王{おう}さま|足音{あしおと}|火山{かざん}|花火{はなび}|貝{かい}がら|学校{がっこう}|学年{がくねん}|空気{くうき}|人気{にんき}|休日{きゅうじつ}|休{やす}み|玉入{たまい}れ|お金{かね}|青空{あおぞら}|お月{つき}さま|お正月{しょうがつ}|子犬{こいぬ}|見学{けんがく}|入口{いりぐち}|出口{でぐち}|上手{じょうず}|車{くるま}|水車{すいしゃ}|糸車{いとぐるま}|文字{もじ}|耳{みみ}|男{おとこ}の子{こ}|女{おんな}の子{こ}|小石{こいし}|大{おお}きい|小{ちい}さい|森{もり}|名人{めいじん}|先生{せんせい}|一年生{いちねんせい}|青虫{あおむし}|夕日{ゆうひ}|赤{あか}とんぼ|川{かわ}|早{はや}い|草花{くさばな}|村人{むらびと}|竹{たけ}うま|水中{すいちゅう}|町{まち}|天{あま}の川{がわ}|田{た}んぼ|土{つち}|白{しろ}い|大木{たいぼく}|本{ほん}|目玉{めだま}|立{た}つ|力{ちから}|林{はやし}|正{ただ}しい|下校{げこう}|左右{さゆう}',
+s:'一年生{いちねんせい}が六人{ろくにん}います|青{あお}い空{そら}に白{しろ}い月{つき}が見{み}える|犬{いぬ}が水{みず}に入{はい}る|森{もり}の中{なか}に虫{むし}がいる|右{みぎ}の耳{みみ}と左{ひだり}の耳{みみ}|赤{あか}い花{はな}が三{みっ}つある|山{やま}の上{うえ}で休{やす}む|竹{たけ}が五本{ごほん}ある|男{おとこ}の子{こ}が木{き}の下{した}に立{た}つ|女{おんな}の子{こ}が文字{もじ}を見{み}る|先生{せんせい}の力{ちから}は大{おお}きい|王{おう}さまのお金{かね}は百円{ひゃくえん}|百円玉{ひゃくえんだま}が七{なな}つある|千{せん}の貝{かい}と二{ふた}つの石{いし}|田{た}んぼに草{くさ}が生{は}える|雨{あめ}の日{ひ}は早{はや}く学校{がっこう}を出{で}る|小{ちい}さな町{まち}と村{むら}|夕日{ゆうひ}で林{はやし}が赤{あか}くなる|糸{いと}の先{さき}を目{め}で見{み}る|手{て}と足{あし}を正{ただ}しく出{だ}す|土{つち}の中{なか}に八{やっ}つの玉{たま}|花火{はなび}が九{ここの}つ上{あ}がる|天気{てんき}がよくて空{そら}が青{あお}い|四月{しがつ}に一年生{いちねんせい}になる|十人{じゅうにん}で玉入{たまい}れをする|犬{いぬ}の口{くち}が大{おお}きい|川{かわ}の音{おと}がする|車{くるま}の名人{めいじん}になる'},
+2:{w:'引{ひ}き算{ざん}|羽{はね}|雨雲{あまぐも}|公園{こうえん}|遠足{えんそく}|何回{なんかい}|教科書{きょうかしょ}|夏休{なつやす}み|家{いえ}|校歌{こうか}|絵本{えほん}|図画{ずが}|音楽会{おんがくかい}|海{うみ}|外国{がいこく}|三角形{さんかくけい}|生活科{せいかつか}|昼間{ひるま}|丸{まる}い|岩山{いわやま}|顔{かお}|汽車{きしゃ}|日記{にっき}|帰{かえ}り道{みち}|弓矢{ゆみや}|牛肉{ぎゅうにく}|金魚{きんぎょ}|東京{とうきょう}|強{つよ}い|弱{よわ}い|教室{きょうしつ}|近道{ちかみち}|兄弟{きょうだい}|姉妹{しまい}|計算{けいさん}|元気{げんき}|言{い}う|野原{のはら}|戸{と}|古{ふる}い|午前{ごぜん}|午後{ごご}|国語{こくご}|図工{ずこう}|広場{ひろば}|交通{こうつう}|日光{にっこう}|考{かんが}える|行{い}く|高{たか}い|黄色{きいろ}|合体{がったい}|谷川{たにがわ}|黒{くろ}い|今週{こんしゅう}|天才{てんさい}|細{ほそ}い|作文{さくぶん}|中止{ちゅうし}|市場{いちば}|思{おも}い出{で}|手紙{てがみ}|お寺{てら}|自分{じぶん}|時計{とけい}|社会科{しゃかいか}|首{くび}|秋{あき}|春{はる}|少{すこ}し|心{こころ}|新聞{しんぶん}|親子{おやこ}|人数{にんずう}|西日{にしび}|大声{おおごえ}|星空{ほしぞら}|晴{は}れ|大切{たいせつ}|雪{ゆき}だるま|風船{ふうせん}|白線{はくせん}|二組{にくみ}|走{はし}る|多{おお}い|丸太{まるた}|体{からだ}|台風{たいふう}|土地{とち}|電池{でんち}|知人{ちじん}|お茶{ちゃ}|昼食{ちゅうしょく}|校長{こうちょう}|小鳥{ことり}|朝日{あさひ}|直線{ちょくせん}|売店{ばいてん}|点数{てんすう}|刀{かたな}|冬休{ふゆやす}み|当番{とうばん}|答{こた}え|頭{あたま}|同{おな}じ|読書{どくしょ}|校内{こうない}|南北{なんぼく}|子馬{こうま}|売買{ばいばい}|麦茶{むぎちゃ}|半分{はんぶん}|お父{とう}さん|お母{かあ}さん|新米{しんまい}|歩道{ほどう}|夕方{ゆうがた}|毎日{まいにち}|一万円{いちまんえん}|明{あか}るい|鳴{な}き声{ごえ}|毛糸{けいと}|校門{こうもん}|今夜{こんや}|親友{しんゆう}|用紙{ようし}|日曜日{にちようび}|来年{らいねん}|山里{やまざと}|理科{りか}|電話{でんわ}',
+s:'兄{あに}と弟{おとうと}が公園{こうえん}で走{はし}る|姉{あね}と妹{いもうと}が昼食{ちゅうしょく}を食{た}べる|春{はる}の野原{のはら}は明{あか}るい|夏{なつ}の海{うみ}で魚{さかな}を見{み}た|秋{あき}の夜{よる}に虫{むし}が鳴{な}く|冬{ふゆ}の里{さと}に雪{ゆき}が多{おお}い|教室{きょうしつ}で国語{こくご}の本{ほん}を読{よ}む|父{ちち}は新聞{しんぶん}を半分{はんぶん}読{よ}んだ|母{はは}が店{みせ}で牛肉{ぎゅうにく}を買{か}う|黒{くろ}い馬{うま}と茶色{ちゃいろ}の牛{うし}|黄色{きいろ}い羽{はね}の小鳥{ことり}|古{ふる}いお寺{てら}の門{もん}を通{とお}る|日曜日{にちようび}に電車{でんしゃ}で東京{とうきょう}へ行{い}く|西{にし}の空{そら}に丸{まる}い雲{くも}がある|北風{きたかぜ}は強{つよ}く南風{みなみかぜ}は弱{よわ}い|汽車{きしゃ}が高{たか}い谷{たに}の上{うえ}を走{はし}る|図工{ずこう}の時間{じかん}に船{ふね}を作{つく}る|計算{けいさん}の答{こた}えを書{か}く|生活科{せいかつか}で麦{むぎ}と米{こめ}を知{し}る|音楽会{おんがくかい}で元気{げんき}に歌{うた}う|広{ひろ}い岩場{いわば}に光{ひかり}が当{あ}たる|今{いま}から家{いえ}に帰{かえ}る|手紙{てがみ}に自分{じぶん}の思{おも}いを書{か}く|細{ほそ}い毛糸{けいと}を引{ひ}く|弓{ゆみ}と矢{や}と刀{かたな}を絵{え}にする|何回{なんかい}も考{かんが}えて言{い}う|交番{こうばん}の前{まえ}で人{ひと}が止{と}まる|戸{と}の外{そと}で大{おお}きな声{こえ}がする|遠{とお}くの星{ほし}と近{ちか}くの池{いけ}|午後{ごご}は晴{は}れて心{こころ}も明{あか}るい|市内{しない}の地図{ちず}を友人{ゆうじん}と見{み}る|三角形{さんかくけい}と同{おな}じ形{かたち}を切{き}る|毎週{まいしゅう}親{おや}の話{はなし}を聞{き}く|頭{あたま}と顔{かお}と首{くび}は体{からだ}の上{うえ}にある|画用紙{がようし}が少{すこ}しだけある|新{あたら}しい台{だい}に点数{てんすう}を書{か}く|理科{りか}の天才{てんさい}が来{く}る|丸太{まるた}を二組{ふたくみ}に分{わ}ける|社長{しゃちょう}の店{みせ}は一万円{いちまんえん}売{う}った|歩道{ほどう}の白線{はくせん}を直{なお}す|声{こえ}を合{あ}わせて歌{うた}う|朝日{あさひ}が山{やま}から出{で}る|日記{にっき}を毎日{まいにち}書{か}く|夕方{ゆうがた}に牛{うし}が鳴{な}く'},
+3:{w:'悪{わる}い|安心{あんしん}|暗記{あんき}|医者{いしゃ}|委員会{いいんかい}|意味{いみ}|体育{たいいく}|全員{ぜんいん}|入院{にゅういん}|飲{の}み水{みず}|運動会{うんどうかい}|水泳{すいえい}|駅前{えきまえ}|中央{ちゅうおう}|横顔{よこがお}|屋上{おくじょう}|気温{きおん}|化石{かせき}|荷物{にもつ}|世界{せかい}|開始{かいし}|二階{にかい}|寒{さむ}い|感想{かんそう}|漢字{かんじ}|図書館{としょかん}|海岸{かいがん}|早起{はやお}き|学期{がっき}|お客{きゃく}さん|研究{けんきゅう}|急行{きゅうこう}|学級{がっきゅう}|お宮{みや}|野球{やきゅう}|去年{きょねん}|歩道橋{ほどうきょう}|作業{さぎょう}|作曲{さっきょく}|薬局{やっきょく}|銀行{ぎんこう}|地区{ちく}|苦{にが}い|道具{どうぐ}|君{きみ}|係{かかり}|軽{かる}い|血{ち}|決定{けってい}|県立{けんりつ}|金庫{きんこ}|湖{みずうみ}|方向{ほうこう}|幸福{こうふく}|空港{くうこう}|番号{ばんごう}|大根{だいこん}|お祭{まつ}り|小皿{こざら}|仕事{しごと}|生死{せいし}|使用{しよう}|指先{ゆびさき}|歯医者{はいしゃ}|詩人{しじん}|次回{じかい}|持{も}ち主{ぬし}|形式{けいしき}|実行{じっこう}|写真{しゃしん}|守{まも}る|取{と}る|酒屋{さかや}|受{う}け取{と}る|九州{きゅうしゅう}|拾{ひろ}う|終点{しゅうてん}|学習{がくしゅう}|集合{しゅうごう}|住所{じゅうしょ}|体重{たいじゅう}|宿題{しゅくだい}|暑{あつ}い|助{たす}ける|昭和{しょうわ}|消{け}しゴム|商店{しょうてん}|文章{ぶんしょう}|勝負{しょうぶ}|乗馬{じょうば}|植物{しょくぶつ}|申{もう}す|身長{しんちょう}|神社{じんじゃ}|深海{しんかい}|進級{しんきゅう}|整理{せいり}|昔話{むかしばなし}|相談{そうだん}|放送{ほうそう}|休息{きゅうそく}|速度{そくど}|家族{かぞく}|他人{たにん}|打者{だしゃ}|反対{はんたい}|期待{きたい}|時代{じだい}|第一回{だいいっかい}|石炭{せきたん}|短{みじか}い|上着{うわぎ}|注意{ちゅうい}|電柱{でんちゅう}|一丁目{いっちょうめ}|手帳{てちょう}|調子{ちょうし}|追{お}いかける|校庭{こうてい}|口笛{くちぶえ}|鉄道{てつどう}|自転車{じてんしゃ}|都会{とかい}|投手{とうしゅ}|豆{まめ}まき|半島{はんとう}|お湯{ゆ}|登山{とざん}|平等{びょうどう}|童話{どうわ}|農家{のうか}|電波{でんぱ}|心配{しんぱい}|三倍{さんばい}|筆箱{ふでばこ}|畑{はたけ}|発表{はっぴょう}|坂道{さかみち}|黒板{こくばん}|皮{かわ}|悲{かな}しい|美{うつく}しい|鼻{はな}|氷水{こおりみず}|三秒{さんびょう}|病院{びょういん}|作品{さくひん}|部屋{へや}|洋服{ようふく}|返事{へんじ}|勉強{べんきょう}|命{いのち}|場面{ばめん}|問題{もんだい}|主役{しゅやく}|目薬{めぐすり}|自由{じゆう}|石油{せきゆ}|有名{ゆうめい}|遊園地{ゆうえんち}|予習{よしゅう}|羊{ひつじ}|西洋{せいよう}|落{お}ち葉{ば}|太陽{たいよう}|王様{おうさま}|流{なが}れ星{ぼし}|旅行{りょこう}|両手{りょうて}|緑色{みどりいろ}|お礼{れい}|行列{ぎょうれつ}|練習{れんしゅう}|道路{どうろ}|平和{へいわ}',
+s:'悪{わる}い虫{むし}から畑{はたけ}を守{まも}る|安{やす}い皿{さら}を三倍{さんばい}買{か}う|暗{くら}い道{みち}で電柱{でんちゅう}に注意{ちゅうい}する|医者{いしゃ}が病院{びょういん}で薬{くすり}を出{だ}す|委員{いいん}が文章{ぶんしょう}を整理{せいり}する|体育{たいいく}で水泳{すいえい}を練習{れんしゅう}する|お湯{ゆ}を飲{の}んで体{からだ}を温{あたた}める|運動会{うんどうかい}の開始{かいし}を待{ま}つ|駅{えき}の中央{ちゅうおう}に集合{しゅうごう}する|横{よこ}の部屋{へや}に荷物{にもつ}を送{おく}る|海岸{かいがん}で化石{かせき}を拾{ひろ}う|世界{せかい}の植物{しょくぶつ}を研究{けんきゅう}する|二階{にかい}は寒{さむ}いので上着{うわぎ}を着{き}る|図書館{としょかん}で漢字{かんじ}の宿題{しゅくだい}をする|感想{かんそう}を短{みじか}く発表{はっぴょう}する|早起{はやお}きして氷{こおり}を運{はこ}ぶ|一学期{いちがっき}の学習{がくしゅう}が終{お}わる|お客{きゃく}さんが急{きゅう}に帰{かえ}った|去年{きょねん}の学級{がっきゅう}の写真{しゃしん}を見{み}る|お宮{みや}の坂道{さかみち}を登{のぼ}る|野球{やきゅう}の投手{とうしゅ}が球{たま}を投{な}げる|橋{はし}の先{さき}を右{みぎ}に曲{ま}がる|作業{さぎょう}の道具{どうぐ}を両手{りょうて}で持{も}つ|薬局{やっきょく}と銀行{ぎんこう}は同{おな}じ区{く}にある|苦{にが}い豆{まめ}を皿{さら}に取{と}る|君{きみ}が手紙{てがみ}の係{かかり}に決{き}まる|軽{かる}い板{いた}が湖{みずうみ}に流{なが}れる|油{あぶら}を使{つか}う仕事{しごと}をする|鼻血{はなぢ}が止{と}まって安心{あんしん}した|県{けん}の金庫{きんこ}の番号{ばんごう}を決{き}める|港{みなと}の向{む}こうに島{しま}が見{み}える|幸福{こうふく}な王様{おうさま}の童話{どうわ}を読{よ}む|大根{だいこん}の葉{は}は緑色{みどりいろ}だ|祭{まつ}りの笛{ふえ}の音{おと}が有名{ゆうめい}だ|虫{むし}の死{し}を悲{かな}しむ|歯{は}の詩{し}を指{ゆび}で追{お}って読{よ}む|次{つぎ}の問題{もんだい}の意味{いみ}を調{しら}べる|入学式{にゅうがくしき}で主役{しゅやく}になる|酒屋{さかや}の横{よこ}に商店{しょうてん}がある|命{いのち}を助{たす}けてお礼{れい}を受{う}ける|九州{きゅうしゅう}の都会{とかい}に住{す}む|暑{あつ}い所{ところ}で重{おも}い石{いし}を運{はこ}ぶ|昭和{しょうわ}の歌{うた}が心{こころ}から消{き}えない|勝負{しょうぶ}に勝{か}って幸{しあわ}せだ|自転車{じてんしゃ}に乗{の}って旅{たび}をする|父{ちち}は山田{やまだ}と申{もう}します|身長{しんちょう}が全員{ぜんいん}同{おな}じだ|神社{じんじゃ}の庭{にわ}は真夏{まなつ}も暗{くら}い|深{ふか}い海{うみ}を船{ふね}で進{すす}む|昔{むかし}の家族{かぞく}の様子{ようす}を知{し}る|先生{せんせい}に相談{そうだん}して予定{よてい}を決{き}める|速{はや}く走{はし}って息{いき}が苦{くる}しい|他{ほか}の打者{だしゃ}に代{か}わる|第二{だいに}の意見{いけん}に反対{はんたい}する|石炭{せきたん}を鉄道{てつどう}で運{はこ}ぶ|一丁目{いっちょうめ}の住所{じゅうしょ}を手帳{てちょう}に書{か}く|湖{みずうみ}に白{しろ}い波{なみ}が立{た}つ|平等{びょうどう}に豆{まめ}を配{くば}る|筆{ふで}を箱{はこ}に返{かえ}す|美{うつく}しい羊{ひつじ}の皮{かわ}の表面{ひょうめん}|十秒{じゅうびょう}で作品{さくひん}を写{うつ}す|洋服{ようふく}を着{き}て勉強{べんきょう}する|放送{ほうそう}の速度{そくど}が速{はや}い|自由{じゆう}に遊{あそ}べる平和{へいわ}な世{よ}の中{なか}|太陽{たいよう}の光{ひかり}が植物{しょくぶつ}を育{そだ}てる|道路{どうろ}に長{なが}い行列{ぎょうれつ}ができる|水{みず}に落{お}ちた球{たま}を拾{ひろ}う|農家{のうか}の木{き}に赤{あか}い実{み}がなる'},
+4:{w:'愛犬{あいけん}|名案{めいあん}|以上{いじょう}|衣服{いふく}|順位{じゅんい}|茨城県{いばらきけん}|目印{めじるし}|英語{えいご}|栄養{えいよう}|愛媛県{えひめけん}|食塩{しょくえん}|岡山県{おかやまけん}|一億円{いちおくえん}|参加{さんか}|果実{かじつ}|貨物{かもつ}|課題{かだい}|新芽{しんめ}|年賀{ねんが}|改行{かいぎょう}|機械{きかい}|水害{すいがい}|街角{まちかど}|各地{かくち}|目覚{めざ}まし|新潟県{にいがたけん}|完成{かんせい}|器官{きかん}|水道管{すいどうかん}|関係{かんけい}|観光{かんこう}|願{ねが}い事{ごと}|岐阜県{ぎふけん}|希望{きぼう}|四季{しき}|国旗{こっき}|食器{しょっき}|会議{かいぎ}|要求{ようきゅう}|泣{な}き虫{むし}|給食{きゅうしょく}|選挙{せんきょ}|漁船{ぎょせん}|共通{きょうつう}|協力{きょうりょく}|手鏡{てかがみ}|競走{きょうそう}|南極{なんきょく}|熊本県{くまもとけん}|訓練{くんれん}|軍手{ぐんて}|郡部{ぐんぶ}|群{む}れ|半径{はんけい}|風景{ふうけい}|学芸会{がくげいかい}|欠席{けっせき}|結果{けっか}|建物{たてもの}|健康{けんこう}|実験{じっけん}|固定{こてい}|成功{せいこう}|大好{だいす}き|香川県{かがわけん}|天候{てんこう}|佐賀県{さがけん}|交差点{こうさてん}|野菜{やさい}|最高{さいこう}|埼玉県{さいたまけん}|木材{もくざい}|長崎県{ながさきけん}|昨日{きのう}|名札{なふだ}|印刷{いんさつ}|観察{かんさつ}|生産{せいさん}|散歩{さんぽ}|残{のこ}り|氏名{しめい}|司会{しかい}|試合{しあい}|児童{じどう}|治安{ちあん}|滋賀県{しがけん}|辞典{じてん}|鹿児島県{かごしまけん}|失敗{しっぱい}|借{か}り物{もの}|種{たね}|一周{いっしゅう}|祝日{しゅくじつ}|初日{しょにち}|松林{まつばやし}|笑顔{えがお}|合唱{がっしょう}|夕焼{ゆうや}け|照明{しょうめい}|お城{しろ}|沖縄県{おきなわけん}|大臣{だいじん}|信号{しんごう}|福井県{ふくいけん}|反省{はんせい}|清書{せいしょ}|静{しず}か|面積{めんせき}|右折{うせつ}|季節{きせつ}|説明{せつめい}|浅{あさ}い|作戦{さくせん}|選手{せんしゅ}|自然{しぜん}|競争{きょうそう}|倉庫{そうこ}|巣箱{すばこ}|花束{はなたば}|右側{みぎがわ}|連続{れんぞく}|卒業{そつぎょう}|子孫{しそん}|包帯{ほうたい}|兵庫県{ひょうごけん}|音楽隊{おんがくたい}|友達{ともだち}|単語{たんご}|位置{いち}|仲間{なかま}|前兆{ぜんちょう}|低学年{ていがくねん}|海底{かいてい}|目的{もくてき}|伝記{でんき}|生徒{せいと}|努力{どりょく}|電灯{でんとう}|労働{ろうどう}|特別{とくべつ}|道徳{どうとく}|栃木県{とちぎけん}|奈良県{ならけん}|山梨県{やまなしけん}|熱帯魚{ねったいぎょ}|記念{きねん}|梅{うめ}の花{はな}|博物館{はくぶつかん}|大阪府{おおさかふ}|ご飯{はん}|飛行機{ひこうき}|必要{ひつよう}|投票{とうひょう}|目標{もくひょう}|不思議{ふしぎ}|夫{おっと}|付録{ふろく}|富山県{とやまけん}|副会長{ふくかいちょう}|周辺{しゅうへん}|変化{へんか}|便利{べんり}|方法{ほうほう}|牧場{ぼくじょう}|週末{しゅうまつ}|満月{まんげつ}|未来{みらい}|市民{しみん}|無料{むりょう}|約束{やくそく}|勇気{ゆうき}|海水浴{かいすいよく}|大陸{たいりく}|大量{たいりょう}|車輪{しゃりん}|種類{しゅるい}|号令{ごうれい}|冷静{れいせい}|例文{れいぶん}|老人{ろうじん}',
+s:'愛犬{あいけん}と街{まち}を散歩{さんぽ}する|名案{めいあん}が多{おお}く会議{かいぎ}が続{つづ}く|百人{ひゃくにん}以上{いじょう}が競走{きょうそう}に参加{さんか}した|衣服{いふく}に氏名{しめい}の印{しるし}を付{つ}ける|茨城県{いばらきけん}の梅{うめ}は美{うつく}しい|英語{えいご}の辞典{じてん}を借{か}りる|野菜{やさい}の栄養{えいよう}を調{しら}べる|愛媛県{えひめけん}は果物{くだもの}の産地{さんち}だ|海水{かいすい}から塩{しお}を取{と}り出{だ}す|岡山県{おかやまけん}の城{しろ}を観光{かんこう}する|一億人{いちおくにん}の希望{きぼう}をかなえる|貨車{かしゃ}の車輪{しゃりん}を固定{こてい}する|理科{りか}の課題{かだい}で芽{め}を観察{かんさつ}する|年賀{ねんが}の印刷{いんさつ}が完成{かんせい}する|機械{きかい}を改良{かいりょう}して便利{べんり}にする|台風{たいふう}の害{がい}が各地{かくち}に残{のこ}る|目{め}を覚{さ}ますと熱{ねつ}が下{さ}がった|新潟県{にいがたけん}のご飯{はん}は最高{さいこう}だ|兵庫県{ひょうごけん}の港{みなと}へ行{い}く|音楽隊{おんがくたい}が号令{ごうれい}で進{すす}む|体{からだ}の器官{きかん}の働{はたら}きを知{し}る|水道管{すいどうかん}の位置{いち}を説明{せつめい}する|友達{ともだち}との関係{かんけい}を大切{たいせつ}にする|星{ほし}に願{ねが}いを伝{つた}える|岐阜県{ぎふけん}の清{きよ}い川{かわ}で遊{あそ}ぶ|季節{きせつ}の変化{へんか}を記録{きろく}する|旗{はた}を挙{あ}げて仲間{なかま}を求{もと}める|食器{しょっき}を給食室{きゅうしょくしつ}に返{かえ}す|泣{な}いていた児童{じどう}が笑{わら}った|漁船{ぎょせん}が魚{さかな}の群{む}れを追{お}う|共{とも}に協力{きょうりょく}して成功{せいこう}する|鏡{かがみ}の前{まえ}で笑顔{えがお}を作{つく}る|南極{なんきょく}の風景{ふうけい}を写{うつ}す|熊本県{くまもとけん}の食{た}べ物{もの}が好{す}きだ|火事{かじ}の訓練{くんれん}で軍手{ぐんて}を使{つか}う|郡{ぐん}の建物{たてもの}の周辺{しゅうへん}を歩{ある}く|円{えん}の直径{ちょっけい}を二倍{にばい}にする|学芸会{がくげいかい}を欠席{けっせき}する|実験{じっけん}の結果{けっか}を書{か}く|健康{けんこう}のため日光{にっこう}を浴{あ}びる|香川県{かがわけん}の天候{てんこう}は晴{は}れだ|佐賀県{さがけん}の生徒{せいと}と文通{ぶんつう}する|交差点{こうさてん}の信号{しんごう}を右折{うせつ}する|埼玉県{さいたまけん}の木材{もくざい}を選{えら}ぶ|長崎県{ながさきけん}は昨日{きのう}から雨{あめ}だ|名札{なふだ}の順{じゅん}に席{せき}に着{つ}く|司会{しかい}が試合{しあい}を始{はじ}める|病気{びょうき}が治{なお}ったお祝{いわ}いをする|滋賀県{しがけん}の湖{みずうみ}を一周{いっしゅう}する|鹿{しか}が静{しず}かに草{くさ}を食{た}べる|失敗{しっぱい}しても努力{どりょく}を続{つづ}ける|花{はな}の種{たね}は種類{しゅるい}が多{おお}い|初{はじ}めて合唱{がっしょう}をする|松{まつ}の木{き}が夕日{ゆうひ}に照{て}らされる|夕焼{ゆうや}けを見{み}て反省{はんせい}する|沖縄県{おきなわけん}の浅{あさ}い海{うみ}で泳{およ}ぐ|大臣{だいじん}が市民{しみん}の声{こえ}を聞{き}く|福井県{ふくいけん}の博物館{はくぶつかん}へ行{い}く|倉庫{そうこ}に本{ほん}を積{つ}む|争{あらそ}いや戦{たたか}いのない未来{みらい}|自然{しぜん}の中{なか}に鳥{とり}の巣{す}がある|花束{はなたば}を右側{みぎがわ}に置{お}く|卒業{そつぎょう}の記念{きねん}に写真{しゃしん}をとる|孫{まご}と老人{ろうじん}が仲良{なかよ}く遊{あそ}ぶ|包帯{ほうたい}で足{あし}を包{つつ}む|単語{たんご}の例文{れいぶん}を読{よ}む|大雨{おおあめ}の前兆{ぜんちょう}がある|低{ひく}い土地{とち}が水{みず}で満{み}ちる|海底{かいてい}の目的地{もくてきち}まで進{すす}む|灯台{とうだい}の明{あ}かりが見{み}える|工場{こうじょう}で働{はたら}く夫{おっと}を待{ま}つ|道徳{どうとく}の時間{じかん}は特別{とくべつ}だ|栃木県{とちぎけん}の牧場{ぼくじょう}で牛{うし}を見{み}る|奈良県{ならけん}の大{おお}きな寺{てら}を見{み}る|山梨県{やまなしけん}の山{やま}に登{のぼ}る|大阪府{おおさかふ}へ飛行機{ひこうき}で行{い}く|必{かなら}ず投票{とうひょう}に行{い}く|目標{もくひょう}があるので不安{ふあん}はない|富山県{とやまけん}の副知事{ふくちじ}に会{あ}う|新{あたら}しい方法{ほうほう}を考{かんが}える|週末{しゅうまつ}は満員{まんいん}で無理{むり}だ|約束{やくそく}を守{まも}る勇気{ゆうき}を持{も}つ|つかれたので休養{きゅうよう}が必要{ひつよう}だ|陸上{りくじょう}の選手{せんしゅ}が集{あつ}まる|大量{たいりょう}の冷水{れいすい}を運{はこ}ぶ|三日{みっか}連続{れんぞく}で無料{むりょう}になる|労働{ろうどう}の後{あと}に休{やす}む'},
+5:{w:'気圧{きあつ}|周囲{しゅうい}|移動{いどう}|原因{げんいん}|永遠{えいえん}|営業{えいぎょう}|衛生{えいせい}|安易{あんい}|利益{りえき}|液体{えきたい}|演技{えんぎ}|応答{おうとう}|往復{おうふく}|桜{さくら}|可能{かのう}|仮面{かめん}|価格{かかく}|河口{かこう}|過去{かこ}|快晴{かいせい}|解決{かいけつ}|正確{せいかく}|金額{きんがく}|週刊{しゅうかん}|新幹線{しんかんせん}|習慣{しゅうかん}|眼科{がんか}|世紀{せいき}|基本{きほん}|寄付{きふ}|規則{きそく}|喜{よろこ}び|正義{せいぎ}|逆転{ぎゃくてん}|久{ひさ}しぶり|旧式{きゅうしき}|救助{きゅうじょ}|住居{じゅうきょ}|許可{きょか}|国境{こっきょう}|平均{へいきん}|禁止{きんし}|語句{ごく}|大型{おおがた}|経験{けいけん}|清潔{せいけつ}|事件{じけん}|険{けわ}しい|検査{けんさ}|限界{げんかい}|表現{ひょうげん}|減少{げんしょう}|事故{じこ}|個人{こじん}|保護{ほご}|効果{こうか}|厚紙{あつがみ}|農耕{のうこう}|航海{こうかい}|鉱山{こうざん}|構成{こうせい}|興味{きょうみ}|講堂{こうどう}|報告{ほうこく}|混雑{こんざつ}|再会{さいかい}|災害{さいがい}|夫妻{ふさい}|採用{さいよう}|国際{こくさい}|現在{げんざい}|財産{ざいさん}|無罪{むざい}|殺風景{さっぷうけい}|酸素{さんそ}|賛成{さんせい}|武士{ぶし}|支店{してん}|歴史{れきし}|意志{いし}|小枝{こえだ}|教師{きょうし}|資料{しりょう}|飼育{しいく}|指示{しじ}|似顔絵{にがおえ}|知識{ちしき}|質問{しつもん}|校舎{こうしゃ}|感謝{かんしゃ}|授業{じゅぎょう}|修理{しゅうり}|記述{きじゅつ}|技術{ぎじゅつ}|準備{じゅんび}|順序{じゅんじょ}|招待{しょうたい}|証明{しょうめい}|印象{いんしょう}|賞状{しょうじょう}|条件{じょうけん}|日常{にちじょう}|情報{じょうほう}|織物{おりもの}|職業{しょくぎょう}|制服{せいふく}|性格{せいかく}|政治{せいじ}|勢力{せいりょく}|精神{せいしん}|製品{せいひん}|税金{ぜいきん}|責任{せきにん}|成績{せいせき}|直接{ちょくせつ}|設計{せっけい}|絶対{ぜったい}|祖母{そぼ}|総合{そうごう}|製造{せいぞう}|想像{そうぞう}|増加{ぞうか}|測定{そくてい}|金属{きんぞく}|確率{かくりつ}|損失{そんしつ}|貸{か}し出{だ}し|態度{たいど}|団体{だんたい}|判断{はんだん}|建築{けんちく}|貯金{ちょきん}|主張{しゅちょう}|停止{ていし}|提案{ていあん}|日程{にってい}|適切{てきせつ}|伝統{でんとう}|食堂{しょくどう}|銅{どう}メダル|指導{しどう}|得意{とくい}|消毒{しょうどく}|独立{どくりつ}|燃料{ねんりょう}|読破{どくは}|防犯{ぼうはん}|出版{しゅっぱん}|比例{ひれい}|肥料{ひりょう}|非常口{ひじょうぐち}|費用{ひよう}|評価{ひょうか}|貧{まず}しい|毛布{もうふ}|婦人{ふじん}|複数{ふくすう}|大仏{だいぶつ}|粉雪{こなゆき}|編集{へんしゅう}|弁当{べんとう}|墓地{ぼち}|豊作{ほうさく}|貿易{ぼうえき}|暴風{ぼうふう}|山脈{さんみゃく}|事務{じむ}|夢{ゆめ}|迷子{まいご}|綿毛{わたげ}|輸出{ゆしゅつ}|余{あま}り|容器{ようき}|省略{しょうりゃく}|留守番{るすばん}|領土{りょうど}',
+s:'気圧{きあつ}の変化{へんか}を測{はか}る|周囲{しゅうい}の情報{じょうほう}を正確{せいかく}に調{しら}べる|事故{じこ}の原因{げんいん}を報告{ほうこく}する|校舎{こうしゃ}を移{うつ}す準備{じゅんび}をする|永遠{えいえん}に残{のこ}る歴史的{れきしてき}な建築{けんちく}|食堂{しょくどう}の営業{えいぎょう}を許可{きょか}する|衛生的{えいせいてき}で清潔{せいけつ}な校内{こうない}|貿易{ぼうえき}で利益{りえき}を得{え}る|液体{えきたい}が燃{も}えるのを防{ふせ}ぐ|演技{えんぎ}を評価{ひょうか}して賞{しょう}を決{き}める|質問{しつもん}に快{こころよ}く応{おう}じる|新幹線{しんかんせん}で東京{とうきょう}と往復{おうふく}する|桜{さくら}の枝{えだ}が増{ふ}えた|可能{かのう}な限{かぎ}り貯金{ちょきん}する|仮{かり}の価格{かかく}を提示{ていじ}する|河口{かこう}に豊{ゆた}かな自然{しぜん}がある|過去{かこ}の事件{じけん}を解決{かいけつ}する|買{か}った本{ほん}の総額{そうがく}を計算{けいさん}する|新刊{しんかん}の本{ほん}を編集{へんしゅう}する|早起{はやお}きの習慣{しゅうかん}を続{つづ}ける|眼科{がんか}の医師{いし}に感謝{かんしゃ}する|二十一世紀{にじゅういっせいき}の技術{ぎじゅつ}を学{まな}ぶ|規則{きそく}の基本{きほん}を述{の}べる|寄付{きふ}をして喜{よろこ}ばれる|正義{せいぎ}の武士{ぶし}が逆転{ぎゃくてん}する|久{ひさ}しぶりに旧友{きゅうゆう}と再会{さいかい}した|災害{さいがい}から住居{じゅうきょ}を守{まも}る|救助隊{きゅうじょたい}が国境{こっきょう}へ向{む}かう|平均{へいきん}の人数{にんずう}が減{へ}る|暴力{ぼうりょく}は絶対{ぜったい}に禁止{きんし}だ|語句{ごく}の意味{いみ}を表現{ひょうげん}する|大型{おおがた}の船{ふね}で航海{こうかい}する|経験{けいけん}から適切{てきせつ}に判断{はんだん}する|険{けわ}しい山脈{さんみゃく}を登{のぼ}る|個人{こじん}の知識{ちしき}を生{い}かす|動物{どうぶつ}を保護{ほご}して飼育{しいく}する|薬{くすり}の効果{こうか}を検査{けんさ}する|厚{あつ}い布{ぬの}で綿{わた}を包{つつ}む|畑{はたけ}を耕{たがや}して肥料{ひりょう}を使{つか}う|鉱山{こうざん}で銅{どう}を採{と}る|講堂{こうどう}の構造{こうぞう}に興味{きょうみ}がある|道{みち}が混雑{こんざつ}して停車{ていしゃ}する|夫妻{ふさい}が支店{してん}を設{もう}ける|国際的{こくさいてき}な団体{だんたい}に属{ぞく}する|現在{げんざい}の財産{ざいさん}を示{しめ}す|無罪{むざい}を証明{しょうめい}する|殺風景{さっぷうけい}な部屋{へや}に花{はな}を置{お}く|奈良{なら}の大仏{だいぶつ}を見学{けんがく}する|酸素{さんそ}は命{いのち}を支{ささ}える|先生{せんせい}の提案{ていあん}に賛成{さんせい}する|高{たか}い志{こころざし}と夢{ゆめ}を持{も}つ|資料{しりょう}を複数{ふくすう}用意{ようい}する|母{はは}に似{に}た性格{せいかく}だ|授業{じゅぎょう}で機械{きかい}を修理{しゅうり}する|順序{じゅんじょ}よくお客{きゃく}を招{まね}く|第一印象{だいいちいんしょう}は態度{たいど}で決{き}まる|賞状{しょうじょう}をもらう条件{じょうけん}を知{し}る|日常{にちじょう}の成績{せいせき}を気{き}にする|織物{おりもの}を作{つく}る職人{しょくにん}になる|制服{せいふく}の製造{せいぞう}を始{はじ}める|政治{せいじ}の仕組{しく}みを学{まな}ぶ|大勢{おおぜい}の人{ひと}が集{あつ}まる|精神{せいしん}を統一{とういつ}して集中{しゅうちゅう}する|税金{ぜいきん}を使{つか}う責任{せきにん}がある|直接{ちょくせつ}会{あ}って指導{しどう}する|祖母{そぼ}と王{おう}の墓{はか}を見学{けんがく}する|未来{みらい}の町{まち}を想像{そうぞう}する|金属{きんぞく}の比率{ひりつ}を測定{そくてい}する|買{か}い物{もの}で千円{せんえん}の損{そん}をした|本{ほん}を貸{か}し出{だ}す日程{にってい}を決{き}める|出張{しゅっちょう}の費用{ひよう}を出{だ}す|得意{とくい}な料理{りょうり}で弁当{べんとう}を作{つく}る|手{て}を消毒{しょうどく}する任務{にんむ}がある|独立{どくりつ}した国{くに}の領土{りょうど}|自分{じぶん}の記録{きろく}を破{やぶ}って喜{よろこ}ぶ|防犯{ぼうはん}の本{ほん}を出版{しゅっぱん}する|非常{ひじょう}に貧{まず}しい時代{じだい}があった|婦人{ふじん}が迷子{まいご}を助{たす}ける|粉雪{こなゆき}が余{あま}りに美{うつく}しい|食品{しょくひん}を容器{ようき}に入{い}れて輸送{ゆそう}する|長{なが}い説明{せつめい}を省略{しょうりゃく}する|留守番{るすばん}をしながら本{ほん}を読{よ}む'},
+6:{w:'胃腸{いちょう}|異常{いじょう}|遺産{いさん}|地域{ちいき}|宇宙{うちゅう}|映画{えいが}|延長{えんちょう}|沿岸{えんがん}|恩人{おんじん}|我々{われわれ}|灰色{はいいろ}|拡大{かくだい}|改革{かいかく}|内閣{ないかく}|役割{やくわり}|切{き}り株{かぶ}|干潮{かんちょう}|絵巻{えまき}|看板{かんばん}|簡単{かんたん}|危険{きけん}|勉強机{べんきょうづくえ}|指揮{しき}|貴重{きちょう}|疑問{ぎもん}|呼吸{こきゅう}|提供{ていきょう}|胸{むね}|故郷{こきょう}|通勤{つうきん}|筋肉{きんにく}|銀河系{ぎんがけい}|尊敬{そんけい}|警察署{けいさつしょ}|演劇{えんげき}|感激{かんげき}|落{お}とし穴{あな}|乗車券{じょうしゃけん}|絹糸{きぬいと}|権利{けんり}|憲法{けんぽう}|資源{しげん}|厳{きび}しい|自己{じこ}|誤解{ごかい}|皇后{こうごう}|親孝行{おやこうこう}|皇居{こうきょ}|紅茶{こうちゃ}|降水量{こうすいりょう}|鉄鋼{てっこう}|時刻{じこく}|穀物{こくもつ}|骨折{こっせつ}|困難{こんなん}|砂場{すなば}|座席{ざせき}|経済{けいざい}|裁判{さいばん}|対策{たいさく}|別冊{べっさつ}|養蚕{ようさん}|至急{しきゅう}|私{わたし}|姿勢{しせい}|視力{しりょく}|歌詞{かし}|雑誌{ざっし}|磁石{じしゃく}|発射{はっしゃ}|四捨五入{ししゃごにゅう}|縮尺{しゅくしゃく}|若者{わかもの}|樹木{じゅもく}|収入{しゅうにゅう}|宗教{しゅうきょう}|就職{しゅうしょく}|観衆{かんしゅう}|従業員{じゅうぎょういん}|縦書{たてが}き|成熟{せいじゅく}|単純{たんじゅん}|処理{しょり}|諸国{しょこく}|除雪{じょせつ}|承知{しょうち}|将来{しょうらい}|負傷{ふしょう}|障害{しょうがい}|蒸気{じょうき}|方針{ほうしん}|仁義{じんぎ}|垂直{すいちょく}|推理{すいり}|寸法{すんぽう}|盛大{せいだい}|聖火{せいか}|誠実{せいじつ}|舌{した}|宣言{せんげん}|専門家{せんもんか}|温泉{おんせん}|洗面所{せんめんじょ}|染{そ}め物{もの}|銭湯{せんとう}|親善{しんぜん}|演奏{えんそう}|窓口{まどぐち}|創立{そうりつ}|服装{ふくそう}|地層{ちそう}|操作{そうさ}|冷蔵庫{れいぞうこ}|心臓{しんぞう}|保存{ほぞん}|退院{たいいん}|帰宅{きたく}|担任{たんにん}|探検{たんけん}|誕生日{たんじょうび}|階段{かいだん}|温暖{おんだん}|価値{かち}|忠告{ちゅうこく}|著者{ちょしゃ}|県庁{けんちょう}|山頂{さんちょう}|満潮{まんちょう}|家賃{やちん}|頭痛{ずつう}|強敵{きょうてき}|展覧会{てんらんかい}|討論{とうろん}|政党{せいとう}|砂糖{さとう}|届{とど}け物{もの}|牛乳{ぎゅうにゅう}|確認{かくにん}|納税{のうぜい}|頭脳{ずのう}|立派{りっぱ}|拝見{はいけん}|背中{せなか}|肺活量{はいかつりょう}|俳句{はいく}|班長{はんちょう}|今晩{こんばん}|否定{ひてい}|批判{ひはん}|秘密{ひみつ}|米俵{こめだわら}|腹筋{ふっきん}|興奮{こうふん}|並木道{なみきみち}|天皇陛下{てんのうへいか}|閉会式{へいかいしき}|破片{はへん}|候補{こうほ}|夕暮{ゆうぐ}れ|宝石{ほうせき}|訪問{ほうもん}|亡命{ぼうめい}|忘{わす}れ物{もの}|鉄棒{てつぼう}|三枚{さんまい}|開幕{かいまく}|加盟国{かめいこく}|規模{きぼ}|通訳{つうやく}|郵便局{ゆうびんきょく}|優勝{ゆうしょう}|預金{よきん}|幼虫{ようちゅう}|食欲{しょくよく}|翌日{よくじつ}|混乱{こんらん}|生卵{なまたまご}|裏庭{うらにわ}|規律{きりつ}|臨時{りんじ}|明朗{めいろう}',
+s:'胃{い}と腸{ちょう}の働{はたら}きを図{ず}で示{しめ}す|異常{いじょう}な頭痛{ずつう}を医師{いし}に話{はな}す|世界遺産{せかいいさん}の地域{ちいき}を訪問{ほうもん}する|宇宙{うちゅう}の映画{えいが}に感激{かんげき}する|閉会{へいかい}の時刻{じこく}を延{の}ばす|沿岸{えんがん}の若者{わかもの}が砂{すな}を運{はこ}ぶ|恩人{おんじん}の忠告{ちゅうこく}を忘{わす}れない|我々{われわれ}の故郷{こきょう}の宝{たから}を守{まも}る|灰色{はいいろ}の毛糸{けいと}を巻{ま}く|地図{ちず}を拡大{かくだい}して縮尺{しゅくしゃく}を変{か}える|内閣{ないかく}の役割{やくわり}を調{しら}べる|経済{けいざい}の仕組{しく}みを知{し}る|革{かわ}の手帳{てちょう}を使{つか}う|自分{じぶん}の役割{やくわり}を認{みと}める|切{き}り株{かぶ}の上{うえ}に卵{たまご}がある|干潮{かんちょう}の時刻{じこく}を推理{すいり}する|看板{かんばん}の文字{もじ}を縦{たて}に書{か}く|簡単{かんたん}な歌詞{かし}を訳{やく}す|危険{きけん}な穴{あな}の対策{たいさく}をする|机{つくえ}の上{うえ}の雑誌{ざっし}を捨{す}てる|指揮者{しきしゃ}が演奏{えんそう}を始{はじ}める|貴重{きちょう}な穀物{こくもつ}を保存{ほぞん}する|疑問{ぎもん}を友達{ともだち}と討論{とうろん}する|胸{むね}いっぱいに空気{くうき}を吸{す}う|牛乳{ぎゅうにゅう}と砂糖{さとう}を提供{ていきょう}する|警察署{けいさつしょ}に勤{つと}める|筋肉{きんにく}と骨{ほね}の模型{もけい}を作{つく}る|銀河系{ぎんがけい}の専門家{せんもんか}を尊敬{そんけい}する|演劇{えんげき}の券{けん}を二枚{にまい}買{か}う|絹{きぬ}の布{ぬの}を赤{あか}く染{そ}める|憲法{けんぽう}は権利{けんり}を守{まも}る|水{みず}の資源{しげん}を厳{きび}しく管理{かんり}する|自己{じこ}の誤{あやま}りを正{ただ}す|皇后陛下{こうごうへいか}のニュースを見{み}る|先生{せんせい}の作品{さくひん}を拝見{はいけん}する|温泉{おんせん}へ行{い}って親孝行{おやこうこう}する|暖{あたた}かい部屋{へや}で紅茶{こうちゃ}を飲{の}む|駅{えき}の階段{かいだん}を降{お}りる|鉄鋼{てっこう}の値段{ねだん}が上{あ}がる|困難{こんなん}な裁判{さいばん}が終{お}わる|座席{ざせき}で姿勢{しせい}を正{ただ}す|本{ほん}を三冊{さんさつ}届{とど}ける|養蚕{ようさん}の盛{さか}んな村{むら}に住{す}む|至急{しきゅう}私{わたし}に電話{でんわ}してください|視力{しりょく}が落{お}ちて心配{しんぱい}だ|磁石{じしゃく}の針{はり}が北{きた}を指{さ}す|光{ひかり}が樹木{じゅもく}に反射{はんしゃ}する|今年{ことし}の収入{しゅうにゅう}が増{ふ}える|宗教{しゅうきょう}の歴史{れきし}を学{まな}ぶ|聖火{せいか}の点火{てんか}を見守{みまも}る|将来{しょうらい}は郵便局{ゆうびんきょく}に就職{しゅうしょく}する|観衆{かんしゅう}が係員{かかりいん}に従{したが}う|成熟{せいじゅく}した純白{じゅんぱく}の花{はな}が開{ひら}く|ごみを適切{てきせつ}に処理{しょり}する|諸国{しょこく}の文化{ぶんか}を調{しら}べる|開会{かいかい}を宣言{せんげん}する|国連{こくれん}の加盟国{かめいこく}を調{しら}べる|道{みち}の雪{ゆき}を除{のぞ}く|お申{もう}し出{で}を承知{しょうち}しました|傷{きず}の痛{いた}みが消{き}える|障子{しょうじ}を静{しず}かに閉{し}める|蒸気{じょうき}が垂直{すいちょく}に上{あ}がる|仁義{じんぎ}を重{おも}んじる誠実{せいじつ}な人{ひと}|洋服{ようふく}の寸法{すんぽう}を確認{かくにん}する|舌{した}で味{あじ}を確{たし}かめる|銭湯{せんとう}で頭{あたま}を洗{あら}う|善{よ}い行{おこな}いで人{ひと}を助{たす}ける|創立{そうりつ}記念{きねん}の服装{ふくそう}を整{ととの}える|地層{ちそう}を探検{たんけん}する班{はん}に入{はい}る|機械{きかい}の操作{そうさ}を担当{たんとう}する|冷蔵庫{れいぞうこ}に米俵{こめだわら}は入{はい}らない|心臓{しんぞう}と肺{はい}は大切{たいせつ}な臓器{ぞうき}だ|退院{たいいん}して自宅{じたく}に帰{かえ}る|誕生日{たんじょうび}に俳句{はいく}を作{つく}る|有名{ゆうめい}な著者{ちょしゃ}の展覧会{てんらんかい}へ行{い}く|県庁{けんちょう}の裏{うら}に並木{なみき}がある|山頂{さんちょう}で夕暮{ゆうぐ}れの空{そら}を見{み}る|家賃{やちん}を毎月{まいつき}納{おさ}める|強敵{きょうてき}に勝{か}って優勝{ゆうしょう}する|政党{せいとう}の名前{なまえ}を調{しら}べる|友達{ともだち}の作品{さくひん}を批評{ひひょう}する|可否{かひ}を全員{ぜんいん}で話{はな}し合{あ}う|脳{のう}の働{はたら}きは立派{りっぱ}だ|背中{せなか}と腹{はら}の筋肉{きんにく}を使{つか}う|今晩{こんばん}は秘密{ひみつ}の話{はなし}をする|勇気{ゆうき}を奮{ふる}って立候補{りっこうほ}する|ガラスの破片{はへん}に注意{ちゅうい}する|亡{な}き王{おう}の宝{たから}を探{さが}す|鉄棒{てつぼう}の練習{れんしゅう}をする|劇{げき}の幕{まく}が上{あ}がる|銀行{ぎんこう}にお金{かね}を預{あず}ける|幼{おさな}い弟{おとうと}は食欲{しょくよく}がある|翌日{よくじつ}の予定{よてい}が乱{みだ}れる|規律{きりつ}を守{まも}って試合{しあい}に臨{のぞ}む|朗読{ろうどく}を聞{き}いて結論{けつろん}を出{だ}す|名前{なまえ}を呼{よ}ばれて返事{へんじ}をする|教室{きょうしつ}の窓{まど}を開{あ}ける'}};
+const RB=/([一-龠々]+)\{([^}]+)\}/g,KQ=[];
+for(const g in KID)for(const l in KID[g])for(const r of KID[g][l].split('|')){
+  const kana=r.replace(RB,'$2'),text=r.replace(RB,'$1');
+  KQ.push({g,l,ro:roma(kana),rk:kunrei(roma(kana)),text,kana,html:r.replace(RB,'<ruby>$1<rt>$2</rt></ruby>'),runs:(r.match(RB)||[]).length,
+    keys:[...kana].reduce((n,c)=>n+(/[あいうえおアイウエオーっッゃゅょャュョ]/.test(c)?1:2),0)});
+}
+const KOPT={
+ y:['がくねん（えらんだ学年までの漢字が出ます）',{1:'1年',2:'2年',3:'3年',4:'4年',5:'5年',6:'6年'}],
+ t:['じかん',{30:'30びょう',60:'60びょう',90:'90びょう'}],
+ l:['ながさ',{m:'だんだんながく',w:'たんご',s:'れいぶん'}],
+ v:['ながれるはやさ',{a:'ゆっくり',b:'ふつう',c:'はやい'}],
+ r:['よみがな',{y:'出す',n:'かくす'}],
+ o:['ローマ字',{y:'SHI・CHI',k:'SI・TI',n:'かくす'}],
+ d:['まちがえたとき',{k:'きっちり',s:'さくさく'},{k:'なおしてからつぎへすすみます',s:'50点へって、すぐつぎへすすみます'}]};
+const KSP={a:5,b:3,c:1.7},KEY='tsukatsuka-typing-v1';
+const PAD=/iPad|iPhone/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1); // iPadはMacと名乗ることがある
+document.body.classList.toggle('pad',PAD);
+const $=i=>document.getElementById(i),esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let S={kset:{y:'1',t:'90',l:'m',v:'a',d:'k',r:'y',o:'y'},seen:{},snd:false,rec:{}};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o)S={...S,...o,kset:{...S.kset,...o.kset}}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const len=()=>+S.kset.t,recKey=()=>'K'+['y','l','v','d','r','o'].map(k=>S.kset[k]).join('').replace(/k$/,'y')+(S.kset.t==='90'?'':S.kset.t); // 記録は設定ごと
+const HANA=(()=>{let s='',f='';for(let i=0;i<=60;i++){const t=i/60*Math.PI*5-1.6,q=2+i*.42;s+=(i?'L':'M')+(q*Math.cos(t)).toFixed(1)+' '+(q*Math.sin(t)).toFixed(1)}
+  for(let i=0;i<=8;i++){const t=i*Math.PI/4;f+=(i?'A14 14 0 0 1 ':'M')+(33*Math.cos(t)).toFixed(1)+' '+(33*Math.sin(t)).toFixed(1)}
+  return '<svg viewBox="-50 -50 100 100"><g fill="none" stroke-linejoin="round" stroke-linecap="round"><path stroke="#fff" stroke-width="10" d="'+s+f+'"/><path stroke="#f01f2e" stroke-width="5" d="'+s+f+'"/></g></svg>'})();
+
+// ---- 音 ----
+let ac,out;const VOL=4; // 音量
+const tone=(f,t,d,type='sine',v=.2,to=f,hold=0)=>{if(!S.snd)return;try{if(!ac){ac=new AudioContext();const v=ac.createGain();out=ac.createWaveShaper();out.curve=Float32Array.from({length:1025},(_,i)=>Math.tanh((i/512-1)*4)/Math.tanh(4));v.gain.value=VOL/4;v.connect(out).connect(ac.destination);out=v}if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(v,n);if(hold)g.gain.setValueAtTime(v,n+d*hold);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(out);o.start(n);o.stop(n+d)}catch{}};
+const sSoft=()=>{tone(523,0,.16,'triangle',.4,523,.3);tone(392,.15,.3,'triangle',.4,392,.3)},
+ sPin=()=>{for(const [f,t,d] of[[1319,0,.3],[1047,.26,.85]]){tone(f,t,d,'triangle',.45,f,.25);tone(f*2,t,d*.6,'sine',.12)}}, // ピンポーン
+ sBuu=()=>{for(const [t,d] of[[0,.13],[.19,.42]]){tone(147,t,d,'square',.3,147,.85);tone(152,t,d,'sawtooth',.3,152,.85)}}; // ブブー
+
+// 終了の笛「ピピー」（少しずれた2音を重ねて、笛らしく震わせる）
+const sEnd=()=>{for(const [t,d] of[[0,.14],[.22,.8]])for(const f of[2150,2205])tone(f,t,d,'triangle',.38,f,.8)};
+
+// ---- 状態 ----
+let G=null,composing=false,raf=0,last=0,scene='home',ready=0,popT=0;
+let inp=$('inp'),spare=$('inp2'); // iPad対策：入力欄を2つ重ね、変換を打ち切るときはもう一方へ移る
+const run=$('run'),stage=$('stage');
+const show=s=>{scene=s;for(const i of['home','play','over'])$(i).hidden=i!==s;stage.classList.toggle('noro',S.kset.o==='n');$('hud').hidden=s!=='play';stage.classList.toggle('norb',S.kset.r==='n')};
+const pop=t=>{$('pop').textContent=t;clearTimeout(popT);popT=setTimeout(()=>$('pop').textContent='',1100)};
+const mas=c=>{const m=$('mas');m.classList.remove('hit','bad');m.getBoundingClientRect();m.classList.add(c);clearTimeout(mas.t);mas.t=setTimeout(()=>m.classList.remove(c),600)};
+const shuffle=a=>{for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const size=q=>(Math.max(17,Math.min(scene==='home'?46:76,(stage.clientWidth-96)/q.text.length)))+'px';
+const slip=q=>{const e=document.createElement('div');e.className='slip '+q.g;e.style.setProperty('--c',['#ff6b8b','#ff922b','#20b8a6','#4c6ef5','#ae5bd6'][Math.random()*5|0]);e.innerHTML='<span>'+q.html+'</span>'+(q.ro?'<small>'+(S.kset.o==='k'?q.rk:q.ro).toUpperCase()+'</small>':'');
+  e.style.fontSize=size(q);run.append(e);return e};
+const place=(e,p)=>{const W=stage.clientWidth,w=e.offsetWidth;const a=Math.max(10,W-w-16);e.style.transform=`translateX(${a-(w+a)*p}px)`};
+
+function swap(){ // blur()してからfocus()し直すとiPadでは打てなくなるので、直接となりの欄へ移す
+  const old=inp;inp=spare;spare=old;
+  inp.value='';inp.classList.add('on');inp.tabIndex=0;inp.removeAttribute('aria-hidden');
+  inp.focus({preventScroll:true});
+  old.classList.remove('on','ng');old.tabIndex=-1;old.setAttribute('aria-hidden','true');old.value='';
+}
+// 判定が済んだ文字(base)は、次の変換が始まっていると消せない（消すとiPadで打てなくなる）。
+// そこで入力欄はそのままにして、判定と表示のほうで取り除く。記号や空白も取り除く。
+let base='';
+const clean=v=>{v=v.startsWith(base)?v.slice(base.length):base.startsWith(v)?'':v;return v.replace(/[\s\p{P}\p{S}]/gu,'').normalize('NFC')};
+function mirror(){const m=composing&&!!base;$('mir').parentNode.classList.toggle('mir',m);$('mir').textContent=m?clean(inp.value):''}
+function settle(){ // ここまでの文字を判定ずみにする
+  if(!composing)base=inp.value;
+  setTimeout(()=>{if(!G||scene!=='play')return;if(!composing){inp.value='';base=''}mirror()},0);
+}
+function clearInput(focus=true){ // 変換途中でも確実に空にする
+  if(composing){
+    composing=false;
+    if(focus)swap();else inp.blur();
+  }
+  inp.value='';base='';mirror();inp.classList.remove('ng');if(focus)inp.focus({preventScroll:true});
+}
+function draw(){ // 次のお題を選ぶ
+  if(G.review)return G.review.shift();
+  // まだ出ていないお題から選び、全部出たら一巡する
+  const l=S.kset.l!=='m'?S.kset.l:G.t<len()/2?'w':'s',k=S.kset.y+l,all=KQ.filter(q=>q.l===l&&q.g<=S.kset.y);
+    let rest=all.filter(q=>!S.seen[k]?.includes(q.text));if(!rest.length){S.seen[k]=[];rest=all}
+    const q=rest[Math.random()*rest.length|0];(S.seen[k]??=[]).push(q.text);save();return q;
+
+}
+function next(){
+  const q=draw();if(!q)return finish();
+  G.q=q;G.qt=0;G.idle=0;G.back=0;G.skipping=false;G.miss=false;G.dur=(1.2+q.keys/3.5+q.runs*.9)*(G.review?6:KSP[S.kset.v]);
+  G.el=slip(q);place(G.el,0);
+}
+function begin(review){
+  cancelAnimationFrame(raf);run.innerHTML='';$('pop').textContent='';save();
+  G={t:0,on:false,score:0,combo:0,max:0,ok:0,first:0,judged:0,keys:0,bs:0,lost:0,skip:0,bag:{},log:[],bad:new Set(),review:review?shuffle([...review]):null,paused:false};
+  $('pause').hidden=true;show('play');$('tl').textContent=review?'のこりのもんだい':'のこり';
+  clearInput();next();hud();say('ひらがなの入力にして、うちはじめるとスタート');
+  last=performance.now();raf=requestAnimationFrame(tick);
+}
+const say=t=>$('msg').textContent=t;
+const hud=()=>{$('time').textContent=G.review?G.review.length+(G.hold>0?0:1):Math.ceil(len()-G.t);$('score').textContent=G.score;$('combo').textContent=G.combo};
+function tick(now){
+  if(!G||G.paused||scene!=='play')return;
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(G.hold>0){G.hold-=dt;if(G.hold<=0){G.done=false;G.el.remove();if(!composing)clearInput();next();if(scene!=='play')return;hud()}}
+  else if(G.on){G.t+=dt;G.qt+=dt;
+    if(!G.review&&G.t>=len())return finish();
+    place(G.el,Math.min(1,G.qt/G.dur));
+    if(G.skipping){if(!clean(inp.value))skipNow()}
+    else if(G.qt>=G.dur){ // 打っている途中なら、左はしに戻して待つ（iPadは変換中の入力欄をさわると打てなくなる）
+      if(composing&&clean(inp.value))G.idle=0;else G.idle+=dt;
+      if(!clean(inp.value)||G.idle>3)lost();
+      else{if(!G.back)say('まっているよ。さいごまでうってね');G.back=Math.min(1,G.back+dt*4);const w=G.el.offsetWidth;G.el.style.transform=`translateX(${-w+(w+10)*G.back}px)`}
+    }
+    if(scene!=='play')return;hud();
+  }
+  raf=requestAnimationFrame(tick);
+}
+function fly(e,mark,ng){ // 判子を押して退場。次のお題は待たせない
+  e.classList.add('ghost');if(ng)e.classList.add('ng');e.insertAdjacentHTML('beforeend','<b>'+mark+'</b>');
+  const x=e.style.transform,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(still)return setTimeout(()=>e.remove(),250);
+  e.animate([{transform:x,offset:0},{transform:x+' translateY('+(ng?30:-104)+'px)',offset:.18},{transform:x+' translateY('+(ng?40:-112)+'px)',offset:.5},{transform:x+(ng?' translateY(260px) rotate(9deg)':' translateY(-340px) rotate(-5deg)')}],{duration:520,easing:'ease-in'}).onfinish=()=>e.remove();
+}
+function correct(){
+  const q=G.q,f=!G.miss;G.ok++;
+  if(f){G.first++;G.combo++;G.max=Math.max(G.max,G.combo)}
+  G.judged+=f?1:0;
+  const pt=Math.round(q.keys*10*(f?1+Math.min(G.combo-1,20)*.05:.5));G.score+=pt;
+  G.el.classList.add('ok','ghost');G.el.insertAdjacentHTML('beforeend','<b>'+HANA+'</b>');sPin();mas('hit');pop('+'+pt+(f&&G.combo>1?'　'+G.combo+'コンボ':''));say('');
+  if(G.review&&!f)G.review.push(q);
+  G.done=true;G.hold=.9;settle();hud();
+}
+function wrong(c){
+  const q=G.q;G.combo=0;G.log.push([q.text,c]);G.bad.add(q);
+  if(!G.miss){G.miss=true;G.judged++}
+  sBuu();mas('bad');
+  if(S.kset.d==='s'&&!G.review){
+    G.score=Math.max(0,G.score-50);fly(G.el,'おしい',true);pop('−50');say('こたえは'+'「'+q.text+'」');
+    G.done=true;settle();setTimeout(()=>{if(G)G.done=false;inp.classList.remove('ng')},0);next();
+  }else mark();
+  hud();
+}
+function mark(){ // 間違いの位置を示す
+  const c=clean(inp.value),t=G.q.text;let i=0;while(i<c.length&&c[i]===t[i])i++;
+  const ng=i<c.length;inp.classList.toggle('ng',ng);
+  if(ng)$('msg').innerHTML=esc(c.slice(0,i))+'<em>'+esc(c.slice(i))+'</em>　'+'いろのついた字をなおしてね';else if(G.miss)say('');
+}
+function lost(){
+  const q=G.q;G.lost++;G.combo=0;G.el.remove();sSoft();say('つぎのことばへいこう');G.bad.add(q);
+  if(G.review)G.review.push(q);
+  inp.classList.remove('ng');settle();next();
+}
+function skip(){
+  if(!G||G.done||G.paused||!G.on)return inp.focus();
+  if(composing&&clean(inp.value)){ // 変換中に入力欄をさわるとiPadで打てなくなるので、予約だけして確定を待つ
+    G.skipping=true;G.el.classList.add('sk');inp.classList.remove('ng');inp.classList.add('sk');say('エンターをおすと、つぎへいくよ');return;
+  }
+  skipNow();
+}
+function skipNow(){ // 打っていた文字は採点せずに捨てる
+  G.skip++;G.el.remove();inp.classList.remove('sk','ng');say('つぎのことばへいこう');
+  G.done=true;settle();setTimeout(()=>{if(G)G.done=false},0);
+  next();if(scene==='play')hud();
+}
+function pause(){if(scene!=='play'||G.paused)return;clearInput(false);G.paused=true;$('pause').hidden=false;$('resume').focus()}
+function resume(){G.paused=false;$('pause').hidden=true;last=performance.now();clearInput();raf=requestAnimationFrame(tick)}
+function home(){cancelAnimationFrame(raf);G=null;$('pause').hidden=true;clearInput(false);run.innerHTML='';$('pop').textContent='';show('home');best();demo();$('start').focus({preventScroll:true})}
+function demo(){run.innerHTML='';place(slip(KQ.find(q=>q.g===S.kset.y&&q.l==='w'&&q.text.length>1&&q.ro!==q.rk&&!/つ$/.test(q.text))),.22)}
+// とくてんのきろく：設定画面と結果画面で同じグラフを使う（表示中の画面へ移して描く）
+let pts=[];
+function chart(){
+  const tr=$('trend');if(scene==='over')$('cols').after(tr);else $('home').append(tr);
+  const r=S.rec[recKey()],h=r?.h??[],n=h.length,box=$('plot');
+  $('det').hidden=!n;$('tinfo').textContent=n?'今のせっていで、さいきんの'+n+'回':'';$('tbl').innerHTML=h.map(v=>'<li>'+(+v)+'てん</li>').join('');
+  if(!n){pts=[];box.innerHTML='<p>今のせっていで1回あそぶと、ここにグラフが出ます</p>';return}
+  const W=box.clientWidth,H=210,l=58,rt=30,t=36,b=30,raw=Math.max(...h,1),p=10**Math.floor(Math.log10(raw/4)),step=Math.max(1,[1,2,2.5,5,10].map(k=>k*p).find(s=>s*4>=raw)),top=Math.ceil(raw/step)*step;
+  const y=v=>H-b-(H-b-t)*v/top,x=i=>n===1?(l+W-rt)/2:l+14+(W-rt-l-28)*i/(n-1),bi=h.lastIndexOf(Math.max(...h));
+  pts=h.map((v,i)=>({x:x(i),y:y(v),v,ago:n-1-i}));
+  const lab=(i,s,dy)=>{const q=pts[i],an=q.x>W-120?'end':q.x<l+70?'start':'middle';return `<text x="${an==='end'?Math.min(W-2,q.x+16):q.x}" y="${q.y+dy}" text-anchor="${an}" font-weight="700">${s}</text>`};
+  box.innerHTML=`<svg role="img" aria-label="とくてんのグラフ。さいきん${n}回、今回${h[n-1]}てん、さいこう${h[bi]}てん">`
+   +Array.from({length:top/step+1},(_,k)=>k).map(k=>`<path d="M${l} ${y(k*step)}H${W-rt}" stroke="#22315e" stroke-opacity="${k?.18:.6}"/><text x="${l-8}" y="${y(k*step)+5}" text-anchor="end">${k*step}</text>`).join('')
+   +`<path d="M${pts.map(q=>q.x.toFixed(1)+' '+q.y.toFixed(1)).join('L')}" fill="none" stroke="#1c7ed6" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`
+   +pts.map((q,i)=>`<circle cx="${q.x}" cy="${q.y}" r="${i===bi?9:n>15?4:6}" fill="${i===bi?'#d81b60':'#1c7ed6'}" stroke="#fff" stroke-width="2"/>`).join('')
+   +lab(bi,(h[bi]===r.best?'いちばん ':'30回のさいこう ')+h[bi],-16)+(bi!==n-1?lab(n-1,h[n-1],pts[n-1].y>H-b-30?-14:26):'')
+   +(n>1?`<text x="${pts[0].x}" y="${H-6}" text-anchor="middle">${scene==='over'?n-1:n}回前</text>`:'')+`<text x="${pts[n-1].x}" y="${H-6}" text-anchor="middle">${scene==='over'?'今回':'前回'}</text>`
+   +'<path id="cur" stroke="#22315e" stroke-dasharray="3 3"/></svg><div id="tip" hidden></div>';
+}
+for(const ev of['pointermove','pointerdown'])$('plot').addEventListener(ev,e=>{if(!pts.length)return;const b=$('plot').getBoundingClientRect(),mx=e.clientX-b.left,q=pts.reduce((a,c)=>Math.abs(c.x-mx)<Math.abs(a.x-mx)?c:a);
+  $('cur').setAttribute('d',`M${q.x} 34V180`);const t=$('tip');t.hidden=false;t.textContent=(q.ago?(scene==='over'?q.ago:q.ago+1)+'回前':scene==='over'?'今回':'前回')+'　'+q.v+'てん';t.style.left=Math.max(70,Math.min(b.width-70,q.x))+'px'});
+$('plot').addEventListener('pointerleave',()=>{if(pts.length){$('tip').hidden=true;$('cur').removeAttribute('d')}});
+function best(){$('trend').hidden=false;chart();const r=S.rec[recKey()];$('best').textContent=r?'いちばんのとくてん '+r.best+'てん':''}
+
+// ---- 結果 ----
+function finish(){
+  sEnd();
+  cancelAnimationFrame(raf);clearInput(false);show('over');run.innerHTML='';$('pop').textContent='';
+  ready=performance.now()+900;inp.blur();setTimeout(()=>{if(scene==='over')$('retry').focus({preventScroll:true})},900);
+  const R=!!G.review,sec=Math.max(1,G.t);let note='';
+  if(!R){const k=recKey(),r=S.rec[k]??={best:0,h:[]};
+    note=G.score>r.best?(r.best?'しんきろく！（まえは '+r.best+'てん）':'はじめてのきろく'):'いちばんのとくてん '+r.best+'てん';
+    r.best=Math.max(r.best,G.score);r.h=[...r.h,G.score].slice(-30);save();
+    chart();
+  }
+  $('trend').hidden=R;$('ot').textContent=R?'ふくしゅうおわり':'とくてん';$('os').textContent=R?G.ok+'もん':G.score;$('on').textContent=note;
+  $('stat').innerHTML=[['せいかい',G.ok+'もん'],['いっぱつせいかい',G.judged?Math.round(G.first/G.judged*100)+'%':'なし'],['さいだいコンボ',G.max],['1びょうにうった数',(G.keys/sec).toFixed(1)+'かい'],['うちなおし',G.bs+'かい'],['ながれた・とばした',G.lost+'・'+G.skip]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  $('miss').innerHTML=G.log.length?G.log.map(([a,b])=>`<li>${esc(a)} → <s>${esc(b)}</s></li>`).join(''):'<li>'+'ないよ。すごい！'+'</li>';
+  $('rev').hidden=!G.bad.size;$('rev').textContent='のこった'+G.bad.size+'もんをれんしゅう';
+}
+
+// ---- 入力（IME） ----
+const live=()=>scene==='play'&&G&&!G.paused&&!G.done;
+const startClock=()=>{if(live()&&!G.on){G.on=true;last=performance.now();say('')}};
+for(const f of[inp,spare]){
+f.addEventListener('compositionstart',e=>{if(e.target!==inp)return;composing=true;mirror();startClock()});
+f.addEventListener('compositionend',e=>{
+  if(e.target!==inp){const o=e.target;o.value='';setTimeout(()=>{if(o!==inp)o.value=''},0);return} // 打ち切った変換の残り
+  if(!composing){if(scene==='play')setTimeout(()=>{if(!composing)inp.value=''},0);return} // 強制クリア後の残り
+  composing=false;
+  if(scene==='play'&&G?.done)return settle(); // 花丸の間に確定した分は使わない
+  if(!live())return mirror();
+  if(G.skipping)return skipNow();
+  const c=clean(inp.value);
+  if(c!==inp.value)setTimeout(()=>{if(!composing&&live()){inp.value=clean(inp.value);base='';mark()}mirror()},0);
+  if(c!==G.q.text&&!clean(e.data||''))return mirror(); // 記号や空白だけの確定、変換の取り消しは判定しない
+  if(c===G.q.text)correct();else if(!G.q.text.startsWith(c))wrong(c);else mark();
+});
+f.addEventListener('input',e=>{
+  if(e.target!==inp)return;
+  mirror();
+  if(composing||e.isComposing||!live())return;
+  const v=inp.value,w=clean(v).replace(/[\x21-\x7e]/g,'');
+  if(w!==v){inp.value=w;base='';if(/[a-z]/i.test(v))say(PAD?'「かな」か、地球のマークのキーをおして、ひらがなにしてね':'左上の「半角/全角」キーをおしてから、うってみてね');return}
+  if(v===G.q.text){startClock();correct()}else mark();
+});
+f.addEventListener('keydown',e=>{
+  if(e.target!==inp)return;
+  if(!live())return;
+  if(!e.repeat&&/^(Key|Digit)|^Minus$/.test(e.code)&&!e.ctrlKey&&!e.altKey&&!e.metaKey)G.keys++;
+  if(e.code==='Backspace'&&!e.repeat)G.bs++;
+  if(e.isComposing||e.keyCode===229||composing){if(e.key==='Tab'||e.code==='Tab')e.preventDefault();return}
+  if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();skip()}
+  if(e.key==='Escape'){e.preventDefault();if(inp.value){inp.value='';mark()}else pause()}
+});
+f.addEventListener('paste',e=>e.preventDefault());f.addEventListener('drop',e=>e.preventDefault());
+}
+addEventListener('blur',()=>{if(scene==='play'&&G.on)pause()});
+addEventListener('resize',()=>{if(scene==='home'){demo();chart()}else if(scene==='over'){if(!$('trend').hidden)chart()}else if(live())G.el.style.fontSize=size(G.q)});
+stage.addEventListener('click',()=>{if(live()&&!composing){const v=inp.value;swap();inp.value=v}}); // タッチすれば必ず打てる状態に戻る
+document.addEventListener('keydown',()=>{if(live()&&document.activeElement!==inp&&document.activeElement.tagName!=='BUTTON')inp.focus({preventScroll:true})});
+
+// ---- 画面操作 ----
+const on=(i,f)=>$(i).addEventListener('click',f);
+const okNow=()=>performance.now()>ready;
+on('start',()=>begin());on('retry',()=>{if(!okNow())return;const s=G.src;begin(s?[...s]:null);if(s)G.src=s});
+on('rev',()=>{if(!okNow())return;const b=[...G.bad];begin(b);G.src=new Set(b)});on('back',()=>okNow()&&home());
+on('resume',resume);on('again',()=>{const s=G.src;begin(s?[...s]:null);if(s)G.src=s});on('quit',home);on('skip',skip);$('skip').addEventListener('mousedown',e=>e.preventDefault()); // 押しても入力欄から離れない
+on('stop',pause);
+on('snd',()=>{S.snd=!S.snd;snd();save();if(live())inp.focus()});
+const snd=()=>{$('snd').textContent='おと '+(S.snd?'オン':'オフ');$('snd').setAttribute('aria-pressed',S.snd)};
+document.addEventListener('keydown',e=>{
+  if(e.isComposing||e.repeat)return;
+  if(scene==='home'&&e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();begin()}
+  else if(scene==='over'&&e.key==='Escape'&&okNow())home();
+  else if(scene==='over'&&e.key==='Enter'&&e.target.tagName!=='BUTTON'&&okNow()){e.preventDefault();$('retry').click()}
+});
+const note=()=>{$('dn').textContent=KOPT.d[2][S.kset.d];stage.classList.toggle('norb',S.kset.r==='n');stage.classList.toggle('noro',S.kset.o==='n')};
+function form(){$('sets').innerHTML=Object.entries(KOPT).map(([k,[n,o,d]])=>`<fieldset><legend>${n}</legend><div class="seg">${Object.entries(o).map(([v,t])=>`<label><input type="radio" id="o-${k}-${v}" name="${k}" value="${v}"${S.kset[k]===v?' checked':''}><span>${t}</span></label>`).join('')}</div>${d?'<p class="note" id="dn"></p>':''}</fieldset>`).join('');note()}
+$('sets').addEventListener('change',e=>{S.kset[e.target.name]=e.target.value;save();note();best();demo()});
+$('sets').addEventListener('submit',e=>e.preventDefault());
+snd();form();home();document.fonts?.ready.then(()=>{if(scene==='home')demo()});
+}
+</script></body></html>
