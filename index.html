@@ -93,7 +93,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0 0 4px}
 </style>
 <section class="pane" id="home"><p>ながれてくることばをうって、漢字にしよう。じぶんの学年をえらんでね。</p>
 <form id="sets"></form>
-<div class="act"><button class="go" id="start" type="button">スタート（エンター）</button><span id="best"></span><small id="ver">v10</small></div>
+<div class="act"><button class="go" id="start" type="button">スタート（エンター）</button><span id="best"></span><small id="ver">v11</small></div>
 <style>
 #trend{margin:20px 0;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:12px 18px 8px}#trend h2{margin:0;font-size:20px}#trend h2 span{font-size:16px;font-weight:500;margin-left:12px}
 #plot{position:relative;height:210px;touch-action:pan-y}#plot svg{display:block;width:100%;height:100%}#plot text{font-size:15px;fill:var(--ink)}#plot p{margin:0;padding-top:78px;text-align:center}
@@ -102,6 +102,7 @@ fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0 0 4px}
 </style>
 <section id="trend"><h2>とくてんのきろく<span id="tinfo"></span></h2><div id="plot"></div><details id="det"><summary>数字で見る</summary><ol id="tbl"></ol></details></section></section>
 <style>
+#used{margin:16px 0 0;font-size:17px;word-break:keep-all;overflow-wrap:anywhere}
 #big{display:flex;gap:10px 30px;align-items:end;flex-wrap:wrap}#big .num{font-size:clamp(46px,9vw,76px);line-height:1}#big p{margin:0;font-weight:700}
 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px 18px;margin:16px 0;padding:14px 0;border-block:2px solid var(--line)}dt{font-size:14px}dd{margin:0;font-size:24px;font-weight:700}
 #cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px 32px;margin-top:18px}h2{font-size:18px;margin:0 0 8px}
@@ -109,6 +110,7 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10p
 </style>
 <section class="pane" id="over" hidden><div id="big"><div><span id="ot"></span><br><b class="num" id="os"></b></div><p id="on"></p></div>
 <div class="act"><button class="go" id="retry" type="button">もういちど（エンター）</button><button id="rev" type="button">間違えたお題を復習</button><button id="back" type="button">せっていにもどる</button></div>
+<p id="used"></p>
 <dl id="stat"></dl><div id="cols"><div><h2>まちがえたところ</h2><ul id="miss"></ul></div></div></section>
 </main>
 <script>
@@ -325,6 +327,7 @@ $('plot').addEventListener('pointerleave',()=>{if(pts.length){$('tip').hidden=tr
 function best(){$('trend').hidden=false;chart();const r=S.rec[recKey()];$('best').textContent=r?'いちばんのとくてん '+r.best+'てん':''}
 
 // ---- 結果 ----
+const used=()=>{const o=k=>KOPT[k][1][S.kset[k]];return 'こんかいのせってい：'+[o('y'),o('t'),o('l'),o('v'),'よみがな'+(S.kset.r==='y'?'あり':'なし'),'ローマ字'+(S.kset.o==='n'?'なし':' '+o('o')),o('d')].join('、')};
 function finish(){
   sEnd();
   cancelAnimationFrame(raf);clearInput(false);show('over');run.innerHTML='';$('pop').textContent='';
@@ -335,7 +338,7 @@ function finish(){
     r.best=Math.max(r.best,G.score);r.h=[...r.h,G.score].slice(-30);save();
     chart();
   }
-  $('trend').hidden=R;$('ot').textContent=R?'ふくしゅうおわり':'とくてん';$('os').textContent=R?G.ok+'もん':G.score;$('on').textContent=note;
+  $('trend').hidden=R;$('used').hidden=R;$('used').textContent=used();$('ot').textContent=R?'ふくしゅうおわり':'とくてん';$('os').textContent=R?G.ok+'もん':G.score;$('on').textContent=note;
   $('stat').innerHTML=[['せいかい',G.ok+'もん'],['いっぱつせいかい',G.judged?Math.round(G.first/G.judged*100)+'%':'なし'],['さいだいコンボ',G.max],['1びょうにうった数',(G.keys/sec).toFixed(1)+'かい'],['うちなおし',G.bs+'かい'],['ながれた・とばした',G.lost+'・'+G.skip]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   $('miss').innerHTML=G.log.length?G.log.map(([a,b])=>`<li>${esc(a)} → <s>${esc(b)}</s></li>`).join(''):'<li>'+'ないよ。すごい！'+'</li>';
   $('rev').hidden=!G.bad.size;$('rev').textContent='のこった'+G.bad.size+'もんをれんしゅう';
